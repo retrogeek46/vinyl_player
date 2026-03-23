@@ -1,4 +1,5 @@
 #include "sensor_handler.h"
+#include "expander_handler.h"
 
 SensorHandler::SensorHandler(byte hallPin) : pin(hallPin) {}
 
@@ -7,6 +8,6 @@ void SensorHandler::begin() {
 }
 
 bool SensorHandler::isArmInPosition() {
-    // Hall sensors are usually active low when magnet is detected
-    return digitalRead(pin) == LOW;
+    // HW-477 is ACTIVE LOW (LOW when magnet present)
+    return (digitalRead(pin) == LOW);
 }

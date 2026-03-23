@@ -11,7 +11,8 @@ public:
     void begin();
     void startRotation();
     void stopRotation();
-    void run();
+    void setTargetSpeed(int speed);
+    void run(bool isPlaying);
 
 private:
     AccelStepper stepper;

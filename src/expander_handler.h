@@ -16,11 +16,13 @@ public:
     bool wasNextPressed();
     bool wasPlayPressed();
     int getVolumeDelta();
+    bool digitalRead(byte pin);
 
 private:
     PCF8574 pcf;
     bool lastBtnPrev, lastBtnNext, lastBtnPlay;
-    bool lastEncA;
+    bool lastEncA, lastEncB;
+    bool deviceFound = false;
     int volumeDelta;
     
     bool btnPrevPressed, btnNextPressed, btnPlayPressed;
