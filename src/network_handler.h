@@ -16,6 +16,10 @@ public:
     void sendCommand(String type, String value);
     void sendMusicCommand(String action, String param);
     
+    void checkAndPlayMusic(String action, String param);
+    void sendPauseCommand();
+    void sendResumeCommand();
+    
     // Server methods
     void setupServer(String* currentTag, int* volume, bool* isPlaying, int* speed);
 

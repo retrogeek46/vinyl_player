@@ -124,3 +124,71 @@ void NetworkHandler::sendMusicCommand(String action, String param) {
     }
     http.end();
 }
+
+void NetworkHandler::sendPauseCommand() {
+    if (!isConnected()) return;
+    HTTPClient http;
+    String url = String(SERVER_URL);
+    if (!url.endsWith("/")) url += "/";
+    url += "pause";
+    http.begin(url);
+    int code = http.POST("{}");
+    Serial.printf("[SERVER] Music API POST pause -> HTTP %d\n", code);
+    http.end();
+}
+
+void NetworkHandler::sendResumeCommand() {
+    if (!isConnected()) return;
+    HTTPClient http;
+    String url = String(SERVER_URL);
+    if (!url.endsWith("/")) url += "/";
+    url += "play";
+    http.begin(url);
+    int code = http.POST("{}");
+    Serial.printf("[SERVER] Music API POST resume -> HTTP %d\n", code);
+    http.end();
+}
+
+void NetworkHandler::checkAndPlayMusic(String action, String param) {
+    if (!isConnected()) return;
+    HTTPClient http;
+    String url = String(SERVER_URL);
+    if (!url.endsWith("/")) url += "/";
+    url += "status";
+    
+    http.begin(url);
+    int code = http.GET();
+    bool match = false;
+    
+    if (code == 200) {
+        String payload = http.getString();
+        JsonDocument doc;
+        deserializeJson(doc, payload);
+        
+        String curTitle = doc["title"].as<String>();
+        String curAlbum = doc["album"].as<String>();
+        String curArtist = doc["artist"].as<String>();
+        String curPlaylist = doc["playlist"].as<String>();
+        
+        curTitle.toLowerCase();
+        curAlbum.toLowerCase();
+        curArtist.toLowerCase();
+        curPlaylist.toLowerCase();
+        String searchParam = param;
+        searchParam.toLowerCase();
+        
+        if (action == "title" && curTitle.indexOf(searchParam) != -1) match = true;
+        else if (action == "album" && curAlbum.indexOf(searchParam) != -1) match = true;
+        else if (action == "artist" && curArtist.indexOf(searchParam) != -1) match = true;
+        else if (action == "playlist" && curPlaylist.indexOf(searchParam) != -1) match = true;
+    }
+    http.end();
+    
+    if (match) {
+        Serial.printf("[SERVER] Track matches tag '%s'. Resuming playback.\n", param.c_str());
+        sendResumeCommand();
+    } else {
+        Serial.printf("[SERVER] Track does not match tag '%s'. Starting fresh playback.\n", param.c_str());
+        sendMusicCommand(action, param);
+    }
+}

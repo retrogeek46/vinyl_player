@@ -1,0 +1,50 @@
+#include <Arduino.h>
+#include <Wire.h>
+#include <SPI.h>
+#include <MFRC522.h>
+#include <AccelStepper.h>
+#include "config.h"
+
+// Pins (XIAO C3 Default Hardware)
+// SDA=6, SCL=7
+// SCK=8, MISO=9, MOSI=10. SS=2, RST=3
+// Motor: 21, 20, 4, 5
+
+RFIDHandler rfid(2, 3); // SS, RST
+AccelStepper stepper(AccelStepper::HALF4WIRE, 21, 4, 20, 5); 
+
+void setup() {
+    Serial.begin(115200);
+    while(!Serial) delay(10);
+    
+    Serial.println("\n--- HARDWARE MWE TEST ---");
+    
+    // 1. I2C SCAN
+    Wire.begin(6, 7);
+    Serial.println("Scanning I2C...");
+    for(byte a=1; a<127; a++) {
+        Wire.beginTransmission(a);
+        if(Wire.endTransmission()==0) Serial.printf("Found I2C 0x%02X\n", a);
+    }
+    
+    // 2. RFID SCAN
+    SPI.begin();
+    rfid.begin();
+    
+    // 3. MOTOR RESET
+    pinMode(21, OUTPUT); pinMode(20, OUTPUT);
+    pinMode(4, OUTPUT); pinMode(5, OUTPUT);
+}
+
+void loop() {
+    // 4. MOTOR BLINK
+    static unsigned long lastStep = 0;
+    if(millis() - lastStep > 1000) {
+        Serial.println("Motor Pulse Test...");
+        digitalWrite(21, HIGH); delay(100); digitalWrite(21, LOW);
+        digitalWrite(20, HIGH); delay(100); digitalWrite(20, LOW);
+        digitalWrite(4, HIGH);  delay(100); digitalWrite(4, LOW);
+        digitalWrite(5, HIGH);  delay(100); digitalWrite(5, LOW);
+        lastStep = millis();
+    }
+}

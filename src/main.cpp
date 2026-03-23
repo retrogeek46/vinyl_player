@@ -17,6 +17,10 @@ ExpanderHandler expander(EXPANDER_ADDR, I2C_SDA, I2C_SCL);
 SensorHandler  sensor(HALL_SENSOR);
 DisplayHandler display(SCREEN_WIDTH, SCREEN_HEIGHT);
 
+String stagedMusicAction = "";
+String stagedMusicParam = "";
+bool tagCurrentlyStaged = false;
+
 String currentTag  = "";
 bool   isPlaying   = false;
 int    currentVolume = 50;
@@ -155,6 +159,17 @@ void loop() {
         Serial.printf("[HALL] Arm %s\n", armDown ? "DOWN (magnet detected)" : "UP (magnet gone)");
         isPlaying = armDown;
         lastArmState = armDown;
+        
+        if (armDown) {
+            if (tagCurrentlyStaged) {
+                network.checkAndPlayMusic(stagedMusicAction, stagedMusicParam);
+            } else {
+                Serial.println("[SYS] Arm is DOWN, but no music tag is staged.");
+            }
+        } else {
+            Serial.println("[SYS] Arm is UP, sending pause command.");
+            network.sendPauseCommand();
+        }
     }
 
     // 4. RFID scan every 100ms (10Hz)
@@ -191,8 +206,15 @@ void loop() {
             }
 
             if (isMusic) {
-                Serial.printf("[RFID] Auto-routing to music server: %s -> %s\n", action.c_str(), param.c_str());
-                network.sendMusicCommand(action, param);
+                Serial.printf("[RFID] Tag staged: %s -> %s\n", action.c_str(), param.c_str());
+                stagedMusicAction = action;
+                stagedMusicParam = param;
+                tagCurrentlyStaged = true;
+                
+                if (isPlaying) {
+                    Serial.println("[SYS] Arm is already down. Triggering playback for newly staged tag.");
+                    network.checkAndPlayMusic(stagedMusicAction, stagedMusicParam);
+                }
             } else {
                 Serial.printf("[RFID] Sending tag to server: %s\n", currentTag.c_str());
                 network.sendCommand("TAG", tagText.length() > 0 ? tagText : currentTag);
