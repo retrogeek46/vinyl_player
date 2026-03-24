@@ -59,3 +59,7 @@ The ESP32 communicates with a central music server using two primary endpoints:
 - `POST /play`: Sends JSON payload `{"action": "param"}` (e.g., `{"playlist": "Chill"}`).
 - `GET /status`: Retrieves current playback state to decide between `/play` or `/resume`.
 - `POST /pause`: Remote pause command.
+
+## ⚖️ License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
