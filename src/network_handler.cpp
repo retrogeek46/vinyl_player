@@ -88,7 +88,7 @@ void NetworkHandler::setupServer(String* currentTag, int* volume, bool* isPlayin
 
 void NetworkHandler::sendCommand(String type, String value) {
     if (!isConnected()) {
-        Serial.println("[SERVER] sendCommand skipped — not connected.");
+        Serial.println("[SERVER] sendCommand skipped - not connected.");
         return;
     }
     HTTPClient http;
@@ -102,7 +102,7 @@ void NetworkHandler::sendCommand(String type, String value) {
 
 void NetworkHandler::sendMusicCommand(String action, String param) {
     if (!isConnected()) {
-        Serial.println("[SERVER] sendMusicCommand skipped \x97 not connected.");
+        Serial.println("[SERVER] sendMusicCommand skipped - not connected.");
         return;
     }
     HTTPClient http;
